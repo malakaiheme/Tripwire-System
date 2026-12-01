@@ -272,21 +272,15 @@
 
  <p>Homeowners often get little warning when someone enters their property. By the time they notice, they have already lost valuable time to react. </p>
 
-
-
- <p>This project is a laser tripwire system that watches areas around the home, such as doors, windows, and the yard. When a person breaks the beam, the system detects the change and immediately alerts the occupants with the location of the intrusion. This gives people earlier and more accurate awareness of a threat so they can call for help and make safe decisions. 
-
-
-
-  </p>
+ <p>Our project directly supports the United Nations Sustainable Development Goal 11: Make cities and human settlements inclusive, safe, resilient and sustainable, more specifically the target of secure housing. A low cost sensor that detects when a beam is broken and triggers an alarm gives households an affordable layer of protection against break-ins. Since it's built from inexpensive, widely available parts (an Arduino, a laser or IR sensor, and a buzzer), it makes basic security accessible to people who can't afford monitoring subscriptions, or expensive home security systems.</p>
 
 
 
- <p>We'll measure success by ensuring that the system has a detection rate of at least 90%, by making sure the response time is quick, and by making sure the laser is still and does not move when the system is activated. The system will be tested in a controlled environment to ensure that it meets these criteria.
+ <p>This project is a laser tripwire system that watches areas around the home, such as doors, windows, and the yard. When a person breaks the beam, the system detects the change and immediately alerts the occupants with the location of the intrusion. This gives people earlier and more accurate awareness of a threat so they can call for help and make safe decisions. </p>
 
 
 
- </p> 
+ <p>We'll measure success by ensuring that the system has a detection rate of at least 90%, by making sure the response time is quick, and by making sure the laser is still and does not move when the system is activated. The system will be tested in a controlled environment to ensure that it meets these criteria.</p> 
 
 
 
@@ -915,57 +909,259 @@ I would choose the laser and LDR sensor because they are the most available for 
 
 
 
-int laserSensor = A0;
-
-int buzzer = 8;
+// Tracking Laser System (HC-SR04)
 
 
 
-int threshold = 500;
+// Author: Ana Rodrigues
+
+
+
+// Oct 2, 2025
+
+
+
+// Object is farther than 50cm: Green LED lights up
+
+
+
+// Object is closer than 50 cm, but more than 10cm away: Yellow LED lights, buzzer plays 300Hz tone
+
+
+
+// Object is closer than 10cm: Red LED lights up, buzzer plays a 500 Hz tone
+
+
+
+
+
+
+
+//LED pins
+
+
+
+const int greenLED = 2;
+
+
+
+const int yellowLED = 3;
+
+
+
+const int redLED = 4;
+
+
+
+
+
+
+
+// Ultrasonic sensor pins
+
+
+
+const int trigPin = 9;
+
+
+
+const int echoPin = 10;
+
+
+
+
+
+
+
+// Passive buzzer pin
+
+
+
+const int buzzer = 11;
+
+
+
+
 
 
 
 void setup() {
 
-  pinMode(buzzer, OUTPUT);
 
-  Serial.begin(9600);
+
+ pinMode(greenLED, OUTPUT);
+
+
+
+ pinMode(yellowLED, OUTPUT);
+
+
+
+ pinMode(redLED, OUTPUT);
+
+
+
+ pinMode(trigPin, OUTPUT);
+
+
+
+ pinMode(echoPin, INPUT);
+
+
+
+ Serial.begin(9600);
+
+
 
 }
+
+
+
+
 
 
 
 void loop() {
 
-  int sensorValue = analogRead(laserSensor);
+
+
+ // Measure distance
 
 
 
-  Serial.println(sensorValue);
+ digitalWrite(trigPin, LOW);
 
 
 
-  if (sensorValue < threshold) {
-
-    // Laser beam interrupted
-
-    digitalWrite(buzzer, HIGH);
-
-  }
-
-  else {
-
-    // Laser beam detected
-
-    digitalWrite(buzzer, LOW);
-
-  }
+ delayMicroseconds(2);
 
 
 
-  delay(100);
+ digitalWrite(trigPin, HIGH);
 
-}
+
+
+ delayMicroseconds(10);
+
+
+
+ digitalWrite(trigPin, LOW);
+
+
+
+
+
+
+
+ long duration = pulseIn(echoPin, HIGH);
+
+
+
+ long distance = duration * 0.034 / 2;
+
+
+
+
+
+
+
+ Serial.print("Distance: ");
+
+
+
+ Serial.print(distance);
+
+
+
+ Serial.println(" cm");
+
+
+
+  
+
+
+
+ //Error in measurement:
+
+
+
+ if (distance <= 0)
+
+
+
+ return;
+
+
+
+
+
+
+
+ //Too close:
+
+
+
+ if (distance <= 10) {
+
+
+
+ digitalWrite(greenLED, LOW);
+
+
+
+ digitalWrite(yellowLED, LOW);
+
+
+
+ digitalWrite(redLED, HIGH);
+
+
+
+ tone(buzzer, 500); // Play 500Hz tone
+
+
+
+ return;
+
+
+
+ }
+
+
+
+
+
+
+
+ //Midrange:
+
+
+
+ if (distance <= 30) {
+
+
+
+ digitalWrite(greenLED, LOW);
+
+
+
+ digitalWrite(yellowLED, HIGH);
+
+
+
+ digitalWrite(redLED, LOW);
+
+
+
+ tone(buzzer, 300); // Play 300Hz tone
+
+
+
+ return;
+
+
+
+ }
 
 
 
@@ -1109,7 +1305,7 @@ void loop() {
 
 
 
-  Nikki Griffz. (n.d.). 
+  Nikki Griffz.  
 
 
 
@@ -1145,7 +1341,7 @@ void loop() {
 
 
 
-  Ciaran Frayne. (n.d.). 
+  Ciaran Frayne.  
 
 
 
@@ -1176,7 +1372,7 @@ void loop() {
 
 
 
-  ZBOTiC. (n.d.). 
+  ZBOTiC.  
 
 
 
@@ -1193,6 +1389,35 @@ void loop() {
 
 
   https://zbotic.in/laser-tripwire-alarm-ldr-and-laser-module-security-circuit/
+
+
+
+  </a>
+
+
+
+ </li>
+ <li>
+
+
+
+  United Nations.  
+
+
+
+  <em>Goal 11 Make cities and human settlements inclusive, safe, resilient and sustainable.</em>
+
+
+
+  United Nations. 
+
+
+
+  <a href="https://sdgs.un.org/goals/goal11" target="_blank" rel="noopener noreferrer">
+
+
+
+  https://sdgs.un.org/goals/goal11
 
 
 
