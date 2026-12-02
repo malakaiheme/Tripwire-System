@@ -790,11 +790,11 @@ I would choose the laser and LDR sensor because they are the most available for 
 
    <td>220 OHM Resistor</td>
 
-   <td>1</td>
+   <td>3</td>
 
    <td>$0.15</td>
 
-   <td>$0.15</td>
+   <td>$0.45</td>
 
    <td><a href="https://www.pishop.ca/product/resistor-220-ohm-14w-5-axial-pack-of-10/">Digikey</a></td>
 
@@ -821,7 +821,7 @@ I would choose the laser and LDR sensor because they are the most available for 
 
 
 
-   <td>$52.61</td>
+   <td>$52.91</td>
 
 
 
@@ -863,367 +863,173 @@ I would choose the laser and LDR sensor because they are the most available for 
 
  <img id="prototypeImage" src="prototype.jpg" alt="Tracking laser system prototype">
 
-
-
  </section>
-
-
-
-
-
-
 
  <section id="code">
 
-
-
  <h2>Arduino Code</h2>
 
-
-
- <p>The following Arduino code controls the system, lighting LEDs and activating the buzzer based on distance readings from the HC-SR04 sensor.</p>
-
-
+ <p>The following Arduino code controls the laser, LED and activating the buzzer based on if there's an object blocking the laser.</p>
 
 <div class="code-container" style="position: relative;">
 
-
-
   <button class="copy-btn" onclick="copyCode()" 
-
-
 
     style="position:absolute; top:8px; right:8px; z-index:10;">
 
-
-
    Copy
-
-
 
   </button>
 
-
-
-
-
-
-
   <pre class="line-numbers">
 
-
-
- 
 
 
 
  <code id="arduinoCode" class="language-cpp">
 
 
+const int laserSensor = A0;
 
-// Tracking Laser System (HC-SR04)
+const int buzzer = 8;
 
+const int switchPin = 7;
 
+const int led = 9;
 
-// Author: Ana Rodrigues
-
-
-
-// Oct 2, 2025
-
-
-
-// Object is farther than 50cm: Green LED lights up
+const int laser = 6;
 
 
 
-// Object is closer than 50 cm, but more than 10cm away: Yellow LED lights, buzzer plays 300Hz tone
+const int threshold = 500;
 
 
 
-// Object is closer than 10cm: Red LED lights up, buzzer plays a 500 Hz tone
+// Set to true if your sensor reads LOWER when the beam is blocked.
+
+// Set to false if it reads HIGHER when the beam is blocked.
+
+const bool BLOCKED_IS_LOW = true;
 
 
 
+// Flipped LED logic: LOW lights the LED, HIGH turns it off.
+
+const int LED_ON = LOW;
+
+const int LED_OFF = HIGH;
 
 
 
+// With INPUT_PULLUP, a switch wired between pin 7 and GND reads LOW when ON.
 
-//LED pins
-
-
-
-const int greenLED = 2;
+const int SWITCH_ON_STATE = LOW;
 
 
 
-const int yellowLED = 3;
-
-
-
-const int redLED = 4;
-
-
-
-
-
-
-
-// Ultrasonic sensor pins
-
-
-
-const int trigPin = 9;
-
-
-
-const int echoPin = 10;
-
-
-
-
-
-
-
-// Passive buzzer pin
-
-
-
-const int buzzer = 11;
-
-
-
-
+bool wasOn = false;
 
 
 
 void setup() {
 
+ pinMode(buzzer, OUTPUT);
 
+ pinMode(switchPin, INPUT_PULLUP);
 
- pinMode(greenLED, OUTPUT);
+ pinMode(led, OUTPUT);
 
-
-
- pinMode(yellowLED, OUTPUT);
-
-
-
- pinMode(redLED, OUTPUT);
+ pinMode(laser, OUTPUT);
 
 
 
- pinMode(trigPin, OUTPUT);
-
-
-
- pinMode(echoPin, INPUT);
-
-
+ digitalWrite(led, LED_OFF);
 
  Serial.begin(9600);
 
 
 
+ // Startup test: LED blinks 3 times, then the buzzer beeps once
+
+ for (int i = 0; i < 3; i++) {
+
+  digitalWrite(led, LED_ON);
+
+  delay(200);
+
+  digitalWrite(led, LED_OFF);
+
+  delay(200);
+
+ }
+
+ tone(buzzer, 2000, 300);
+
+ delay(400);
+
 }
-
-
-
-
 
 
 
 void loop() {
 
+ bool systemOn = (digitalRead(switchPin) == SWITCH_ON_STATE);
 
 
- // Measure distance
 
+ if (!systemOn) {
 
+  digitalWrite(laser, LOW);
 
- digitalWrite(trigPin, LOW);
+  digitalWrite(led, LED_OFF);
 
+  noTone(buzzer);
 
+ }
 
- delayMicroseconds(2);
+ else {
 
+  digitalWrite(laser, HIGH);
 
+  digitalWrite(led, LED_ON);
 
- digitalWrite(trigPin, HIGH);
 
 
+  if (!wasOn) delay(200); // let the laser settle
 
- delayMicroseconds(10);
 
 
+  int sensorValue = analogRead(laserSensor);
 
- digitalWrite(trigPin, LOW);
+  Serial.println(sensorValue);
 
 
 
+  bool beamBroken = BLOCKED_IS_LOW ? (sensorValue < threshold)
 
+                   : (sensorValue > threshold);
 
 
 
- long duration = pulseIn(echoPin, HIGH);
+  if (beamBroken) {
 
+   tone(buzzer, 2000);
 
+  } else {
 
- long distance = duration * 0.034 / 2;
+   noTone(buzzer);
 
-
-
-
-
-
-
- Serial.print("Distance: ");
-
-
-
- Serial.print(distance);
-
-
-
- Serial.println(" cm");
-
-
-
-  
-
-
-
- //Error in measurement:
-
-
-
- if (distance <= 0)
-
-
-
- return;
-
-
-
-
-
-
-
- //Too close:
-
-
-
- if (distance <= 10) {
-
-
-
- digitalWrite(greenLED, LOW);
-
-
-
- digitalWrite(yellowLED, LOW);
-
-
-
- digitalWrite(redLED, HIGH);
-
-
-
- tone(buzzer, 500); // Play 500Hz tone
-
-
-
- return;
-
-
+  }
 
  }
 
 
 
+ wasOn = systemOn;
 
-
-
-
- //Midrange:
-
-
-
- if (distance <= 30) {
-
-
-
- digitalWrite(greenLED, LOW);
-
-
-
- digitalWrite(yellowLED, HIGH);
-
-
-
- digitalWrite(redLED, LOW);
-
-
-
- tone(buzzer, 300); // Play 300Hz tone
-
-
-
- return;
-
-
-
- }
-
-
-
-
-
-
-
- //Normal status:
-
-
-
- digitalWrite(greenLED, HIGH);
-
-
-
- digitalWrite(yellowLED, LOW);
-
-
-
- digitalWrite(redLED, LOW);
-
-
-
- noTone(buzzer); // stop buzzer
-
-
-
-
-
-
-
- delay(100);
-
-
+ delay(20);
 
 }
-
-
-
- </code>
-
-
-
- </pre>
-
-
-
-
-
-
 
  <script>
 
