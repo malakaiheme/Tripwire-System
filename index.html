@@ -867,386 +867,150 @@ I would choose the laser and LDR sensor because they are the most available for 
 
  <section id="code">
 
- <h2>Arduino Code</h2>
+<h2>Arduino Code</h2>
 
- <p>The following Arduino code controls the laser, LED and activating the buzzer based on if there's an object blocking the laser.</p>
+<p>
+  The following Arduino code controls the laser, LED, and buzzer based on whether an object is blocking the laser beam.
+</p>
 
 <div class="code-container" style="position: relative;">
 
-  <button class="copy-btn" onclick="copyCode()" 
-
-    style="position:absolute; top:8px; right:8px; z-index:10;">
-
-   Copy
-
+  <button
+    class="copy-btn"
+    onclick="copyCode()"
+    style="position: absolute; top: 8px; right: 8px; z-index: 10;"
+  >
+    Copy
   </button>
 
-  <pre class="line-numbers">
-
-
-
-
- <code id="arduinoCode" class="language-cpp">
-
-  <section> 
-const int laserSensor = A0;
-
+  <pre class="line-numbers"><code id="arduinoCode" class="language-cpp">const int laserSensor = A0;
 const int buzzer = 8;
-
 const int switchPin = 7;
-
 const int led = 9;
-
 const int laser = 6;
-
-
 
 const int threshold = 500;
 
-
-
-// Set to true if your sensor reads LOWER when the beam is blocked.
-
-// Set to false if it reads HIGHER when the beam is blocked.
-
+// Set to true if the sensor reads LOWER when the beam is blocked.
+// Set to false if the sensor reads HIGHER when the beam is blocked.
 const bool BLOCKED_IS_LOW = true;
 
-
-
-// Flipped LED logic: LOW lights the LED, HIGH turns it off.
-
+// LOW lights the LED, HIGH turns it off.
 const int LED_ON = LOW;
-
 const int LED_OFF = HIGH;
 
-
-
-// With INPUT_PULLUP, a switch wired between pin 7 and GND reads LOW when ON.
-
+// With INPUT_PULLUP, the switch reads LOW when ON.
 const int SWITCH_ON_STATE = LOW;
-
-
 
 bool wasOn = false;
 
-
-
 void setup() {
-
- pinMode(buzzer, OUTPUT);
-
- pinMode(switchPin, INPUT_PULLUP);
-
- pinMode(led, OUTPUT);
-
- pinMode(laser, OUTPUT);
-
-
-
- digitalWrite(led, LED_OFF);
-
- Serial.begin(9600);
-
-
-
- // Startup test: LED blinks 3 times, then the buzzer beeps once
-
- for (int i = 0; i < 3; i++) {
-
-  digitalWrite(led, LED_ON);
-
-  delay(200);
+  pinMode(buzzer, OUTPUT);
+  pinMode(switchPin, INPUT_PULLUP);
+  pinMode(led, OUTPUT);
+  pinMode(laser, OUTPUT);
 
   digitalWrite(led, LED_OFF);
-
-  delay(200);
-
- }
-
- tone(buzzer, 2000, 300);
-
- delay(400);
-
-}
-
-
-
-void loop() {
-
- bool systemOn = (digitalRead(switchPin) == SWITCH_ON_STATE);
-
-
-
- if (!systemOn) {
-
   digitalWrite(laser, LOW);
 
-  digitalWrite(led, LED_OFF);
+  Serial.begin(9600);
 
-  noTone(buzzer);
-
- }
-
- else {
-
-  digitalWrite(laser, HIGH);
-
-  digitalWrite(led, LED_ON);
-
-
-
-  if (!wasOn) delay(200); // let the laser settle
-
-
-
-  int sensorValue = analogRead(laserSensor);
-
-  Serial.println(sensorValue);
-
-
-
-  bool beamBroken = BLOCKED_IS_LOW ? (sensorValue < threshold)
-
-                   : (sensorValue > threshold);
-
-
-
-  if (beamBroken) {
-
-   tone(buzzer, 2000);
-
-  } else {
-
-   noTone(buzzer);
-
+  // Startup test: LED blinks 3 times, then buzzer beeps once.
+  for (int i = 0; i < 3; i++) {
+    digitalWrite(led, LED_ON);
+    delay(200);
+    digitalWrite(led, LED_OFF);
+    delay(200);
   }
 
- }
-
-
-
- wasOn = systemOn;
-
- delay(20);
-
+  tone(buzzer, 2000, 300);
+  delay(400);
 }
 
- </section>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
- <section id="conclusion">
-
-
-
- <h2>Conclusion</h2>
-
-
-
- <p>The system effectively demonstrates distance-based alerting using Arduino. It’s affordable, educational, and
-
-
-
-  sustainable through reusable components.</p>
-
-
-
- </section>
-
-
-
-
-
-
-
- <section id="references">
-
-
-
- <h2>References</h2>
-
-
-
-
-
-
-
- <ul>
-
-
-
- <li>
-
-
-
-  Nikki Griffz.  
-
-
-
-  <em>DIY: Laser Tripwire Arduino Tutorial.</em> 
-
-
-
-  Nikki Griffz. 
-
-
-
-  <a href="https://youtu.be/uiQA9wBhGUg?si=GKXznvYokPJI49VM" target="_blank" rel="noopener noreferrer">
-
-
-
-  https://youtu.be/QWVI8CrPTXg?si=EgBxVQzkySeUIYfh
-
-
-
-  </a>
-
-
-
- </li>
-
-
-
-
-
-
-
- <li>
-
-
-
-  Ciaran Frayne.  
-
-
-
-  <em>Constructing a Laser Tripwire with Arduino.</em>
-
-
-
-  Ciaran Frayne. 
-
-
-
-  <a href="https://youtu.be/a_UiYOO-Sdw?si=loOoVs5R0kbj3NLm" target="_blank" rel="noopener noreferrer">
-
-
-
-  https://youtu.be/iN6MgaUf_Sg?si=Q2gsjCwmpJ7fbeRD
-
-
-
-  </a>
-
-
-
- </li>
-
-
-<li>
-
-
-
-  ZBOTiC.  
-
-
-
-  <em>How a Laser Tripwire Works.</em>
-
-
-
-  ZBOTiC.
-
-
-
-  <a href="https://zbotic.in/laser-tripwire-alarm-ldr-and-laser-module-security-circuit/" target="_blank" rel="noopener noreferrer">
-
-
-
-  https://zbotic.in/laser-tripwire-alarm-ldr-and-laser-module-security-circuit/
-
-
-
-  </a>
-
-
-
- </li>
- <li>
-
-
-
-  United Nations.  
-
-
-
-  <em>Goal 11 Make cities and human settlements inclusive, safe, resilient and sustainable.</em>
-
-
-
-  United Nations. 
-
-
-
-  <a href="https://sdgs.un.org/goals/goal11" target="_blank" rel="noopener noreferrer">
-
-
-
-  https://sdgs.un.org/goals/goal11
-
-
-
-  </a>
-
-
-
- </li>
-
-
-
-
-
-  
-
-
-
- </ul>
-
-
-
+void loop() {
+  bool systemOn = (digitalRead(switchPin) == SWITCH_ON_STATE);
+
+  if (!systemOn) {
+    digitalWrite(laser, LOW);
+    digitalWrite(led, LED_OFF);
+    noTone(buzzer);
+  } 
+  else {
+    digitalWrite(laser, HIGH);
+    digitalWrite(led, LED_ON);
+
+    if (!wasOn) {
+      delay(200); // Allow the laser to settle.
+    }
+
+    int sensorValue = analogRead(laserSensor);
+    Serial.println(sensorValue);
+
+    bool beamBroken = BLOCKED_IS_LOW
+      ? (sensorValue < threshold)
+      : (sensorValue > threshold);
+
+    if (beamBroken) {
+      tone(buzzer, 2000);
+    } 
+    else {
+      noTone(buzzer);
+    }
+  }
+
+  wasOn = systemOn;
+  delay(20);
+}</code></pre>
+</div>
+
+<section id="conclusion">
+  <h2>Conclusion</h2>
+
+  <p>
+    The system effectively demonstrates object detection and alerting using
+    an Arduino. It is affordable, educational, and sustainable through the
+    use of reusable components.
+  </p>
 </section>
 
+<section id="references">
+  <h2>References</h2>
 
+  <ul>
+    <li>
+      Nikki Griffz.
+      <em>DIY: Laser Tripwire Arduino Tutorial.</em>
+      <a href="https://youtu.be/uiQA9wBhGUg?si=GKXznvYokPJI49VM"
+         target="_blank" rel="noopener noreferrer">
+        https://youtu.be/uiQA9wBhGUg
+      </a>
+    </li>
 
+    <li>
+      Ciaran Frayne.
+      <em>Constructing a Laser Tripwire with Arduino.</em>
+      <a href="https://youtu.be/a_UiYOO-Sdw?si=loOoVs5R0kbj3NLm"
+         target="_blank" rel="noopener noreferrer">
+        https://youtu.be/a_UiYOO-Sdw
+      </a>
+    </li>
 
+    <li>
+      ZBOTiC.
+      <em>How a Laser Tripwire Works.</em>
+      <a href="https://zbotic.in/laser-tripwire-alarm-ldr-and-laser-module-security-circuit/"
+         target="_blank" rel="noopener noreferrer">
+        https://zbotic.in/laser-tripwire-alarm-ldr-and-laser-module-security-circuit/
+      </a>
+    </li>
 
-
-
-
-
-
-
-
-
-
-
-</body>
-
-
-
-
-
-
-
-</html>
+    <li>
+      United Nations.
+      <em>Goal 11: Make cities and human settlements inclusive, safe, resilient and sustainable.</em>
+      <a href="https://sdgs.un.org/goals/goal11"
+         target="_blank" rel="noopener noreferrer">
+        https://sdgs.un.org/goals/goal11
+      </a>
+    </li>
+  </ul>
+</section>
