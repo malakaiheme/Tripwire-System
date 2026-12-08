@@ -890,23 +890,15 @@ const int switchPin = 7;
 const int led = 9;
 const int laser = 6;
 
-const int threshold = 500;
+const int threshold = 200;          // adjust using Serial Monitor
+const bool BLOCKED_IS_LOW = true;   // false if reading rises when blocked
 
-// Set true if sensor reading goes LOWER when blocked.
-const bool BLOCKED_IS_LOW = true;
-
-// LED settings
-const int LED_ON = LOW;
-const int LED_OFF = HIGH;
-
-// Switch settings
-const int SWITCH_ON_STATE = LOW;
-
-bool wasOn = false;
+const int LED_ON = HIGH;             // swap these two if the LED
+const int LED_OFF = LOW;           // behaves backwards
 
 void setup() {
+  pinMode(switchPin, INPUT);
   pinMode(buzzer, OUTPUT);
-  pinMode(switchPin, INPUT_PULLUP);
   pinMode(led, OUTPUT);
   pinMode(laser, OUTPUT);
 
@@ -914,69 +906,40 @@ void setup() {
   digitalWrite(laser, LOW);
 
   Serial.begin(9600);
-
-  // Startup LED test: blink 3 times.
-  for (int i = 0; i < 3; i++) {
-    digitalWrite(led, LED_ON);
-    delay(200);
-
-    digitalWrite(led, LED_OFF);
-    delay(200);
-  }
-
-  // Startup buzzer test.
-  tone(buzzer, 2000);
-  delay(300);
-  noTone(buzzer);
-  delay(100);
 }
 
 void loop() {
-
-  bool systemOn =
-    (digitalRead(switchPin) == SWITCH_ON_STATE);
-
-  if (!systemOn) {
-
+  // Switch OFF: everything off
+  int onoff= digitalRead(switchPin);
+  Serial.println(onoff);
+  if (digitalRead(switchPin) == 0) {
     digitalWrite(laser, LOW);
     digitalWrite(led, LED_OFF);
     noTone(buzzer);
-
+    return;
   }
 
-  else {
+  // Switch ON: laser and LED on
+  digitalWrite(laser, HIGH);
+  //digitalWrite(led, LED_ON);
+  delay(20);  // let the sensor respond to the laser
 
-    digitalWrite(laser, HIGH);
+  int sensorValue = analogRead(laserSensor);
+  Serial.println(sensorValue);
+
+  bool beamHitting = BLOCKED_IS_LOW ? (sensorValue >= threshold)
+                                    : (sensorValue <= threshold);
+
+  // Beep (200 ms on, 200 ms off) unless the laser is hitting the sensor
+  if (!beamHitting ) {
+    noTone(buzzer);
+    digitalWrite(led, LED_OFF);
+  } else {
+    tone(buzzer, 2000);
     digitalWrite(led, LED_ON);
-
-    if (!wasOn) {
-      delay(200);
-    }
-
-    int sensorValue = analogRead(laserSensor);
-
-    Serial.println(sensorValue);
-
-    bool beamBroken = BLOCKED_IS_LOW
-      ? (sensorValue < threshold)
-      : (sensorValue > threshold);
-
-    if (beamBroken) {
-
-      tone(buzzer, 2000);
-
-    }
-
-    else {
-
-      noTone(buzzer);
-
-    }
   }
 
-  wasOn = systemOn;
-
-  delay(20);
+  delay(50);
 }
 </code></pre>
 </div>
