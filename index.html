@@ -892,15 +892,14 @@ const int laser = 6;
 
 const int threshold = 500;
 
-// Set to true if the sensor reads LOWER when the beam is blocked.
-// Set to false if the sensor reads HIGHER when the beam is blocked.
+// Set true if sensor reading goes LOWER when blocked.
 const bool BLOCKED_IS_LOW = true;
 
-// LOW lights the LED, HIGH turns it off.
+// LED settings
 const int LED_ON = LOW;
 const int LED_OFF = HIGH;
 
-// With INPUT_PULLUP, the switch reads LOW when ON.
+// Switch settings
 const int SWITCH_ON_STATE = LOW;
 
 bool wasOn = false;
@@ -916,35 +915,46 @@ void setup() {
 
   Serial.begin(9600);
 
-  // Startup test: LED blinks 3 times, then buzzer beeps once.
+  // Startup LED test: blink 3 times.
   for (int i = 0; i < 3; i++) {
     digitalWrite(led, LED_ON);
     delay(200);
+
     digitalWrite(led, LED_OFF);
     delay(200);
   }
 
-  tone(buzzer, 2000, 300);
-  delay(400);
+  // Startup buzzer test.
+  tone(buzzer, 2000);
+  delay(300);
+  noTone(buzzer);
+  delay(100);
 }
 
 void loop() {
-  bool systemOn = (digitalRead(switchPin) == SWITCH_ON_STATE);
+
+  bool systemOn =
+    (digitalRead(switchPin) == SWITCH_ON_STATE);
 
   if (!systemOn) {
+
     digitalWrite(laser, LOW);
     digitalWrite(led, LED_OFF);
     noTone(buzzer);
-  } 
+
+  }
+
   else {
+
     digitalWrite(laser, HIGH);
     digitalWrite(led, LED_ON);
 
     if (!wasOn) {
-      delay(200); // Allow the laser to settle.
+      delay(200);
     }
 
     int sensorValue = analogRead(laserSensor);
+
     Serial.println(sensorValue);
 
     bool beamBroken = BLOCKED_IS_LOW
@@ -952,16 +962,23 @@ void loop() {
       : (sensorValue > threshold);
 
     if (beamBroken) {
+
       tone(buzzer, 2000);
-    } 
+
+    }
+
     else {
+
       noTone(buzzer);
+
     }
   }
 
   wasOn = systemOn;
+
   delay(20);
-}</code></pre>
+}
+</code></pre>
 </div>
 
  
